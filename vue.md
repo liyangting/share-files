@@ -80,3 +80,78 @@ Object.assign(state, {count: 1})
 - watch: 监听属性，当属性变化时，执行回调函数
 - watchEffect: 监听属性，当属性变化时，执行回调函数。但是回调函数是同步的，不能有异步操作。
 ### 8. 虚拟Dom的理解？
+- 是什么：用 JavaScript 对象描述真实 DOM 的结构，例如标签名、属性、子节点。
+- 为什么用：
+    1. 不直接频繁操作真实 DOM，先把变化算清楚，再一次性更新。
+    2. 同一套描述可以渲染到浏览器、服务端或原生端。
+    3. 让开发者用声明式的方式写页面，不用手动查找和修改节点。
+- 基本流程：模板编译成渲染函数 -> 执行得到 vnode 树 -> 新旧 vnode 对比（patch/diff）-> 只更新有变化的地方。
+- diff 的基本思路：
+    1. 只比较同一层节点，不跨层移动。
+    2. 节点类型不同，直接替换。
+    3. 列表通过 key 判断节点是否复用，减少移动和重建。
+    4. Vue3 在编译阶段会标记动态节点（patchFlag）、提升静态节点，减少运行时比较。
+- 注意：虚拟 DOM 不一定比手动操作 DOM 快，它的优势是可维护性、跨平台和批量更新。节点很少、更新很明确的场景，直接操作 DOM 可能更快。
+
+### 9. 组件之间有哪些通信方式？
+1. **props / emit**：父子组件最常用。父传数据用 props，子通知父用 emit。
+2. **v-model**：props + emit 的语法糖，适合表单类组件。
+3. **provide / inject**：跨层级传递，避免一层层透传。注入的响应式对象要保持响应式，不要直接解构。
+4. **attrs**：父组件传了但子组件没声明为 props 的属性，可以通过 `useAttrs()` 拿到，常用于二次封装组件。
+5. **ref + defineExpose**：父组件通过 ref 调用子组件暴露的方法，适合弹窗、表单校验。
+6. **插槽（slot）**：父组件向子组件传 UI 结构，不是传数据。
+7. **Pinia**：跨页面、跨模块共享状态。
+8. **事件总线**：可以用 mitt，但项目中要控制使用范围，避免事件满天飞、难以排查。
+
+选择建议：父子优先 props/emit；跨层级用 provide/inject；全局状态用 Pinia；不要为了省事把所有东西都塞进全局状态。
+
+### 10. Vue3 项目里常做哪些性能优化？
+1. **减少响应式开销**：大对象、只读数据用 `shallowRef`、`shallowReactive` 或 `markRaw`，避免深层代理。
+2. **用好缓存**：派生数据用 `computed`，不要用 `watch` 手动算；方法里避免重复计算。
+3. **减少不必要更新**：拆分组件，让状态尽量靠近使用它的组件；列表项使用稳定 key。
+4. **静态内容优化**：`v-once` 渲染一次，`v-memo` 按条件跳过更新。
+5. **长列表**：使用虚拟滚动，只渲染可视区域。
+6. **按需加载**：路由懒加载、异步组件、图片懒加载。
+7. **缓存页面**：用 `KeepAlive` 保留频繁切换页面的状态，但要控制缓存范围。
+8. **请求优化**：合并请求、缓存结果、防抖节流、取消重复请求。
+9. **构建优化**：生产构建分包、压缩、CDN，分析包体积。
+10. **先测量再优化**：用 Performance 面板确认瓶颈在渲染、计算还是网络，不要凭感觉加优化。
+
+### 11. Vue3 + TS 常用写法
+1. **ref 类型**：`const count = ref<number>(0)`，复杂对象可以写 `ref<User | null>(null)`。
+2. **props 类型**：`defineProps<{ title: string; list?: Item[] }>()`。
+3. **默认值**：用 `withDefaults` 给可选 props 设默认值。
+4. **emits 类型**：`defineEmits<{ change: [value: string]; close: [] }>()`。
+5. **事件对象**：原生事件用 `Event` 或更具体的 `MouseEvent`、`KeyboardEvent`。
+6. **泛型组件**：`<script setup lang="ts" generic="T">`，适合表格、下拉框这类通用组件。
+7. **组合式函数**：返回值显式标注类型，调用方更容易获得提示。
+
+```vue
+<script setup lang="ts">
+interface Item {
+  id: string
+  name: string
+}
+
+const props = withDefaults(
+  defineProps<{
+    title: string
+    list?: Item[]
+  }>(),
+  {
+    list: () => [],
+  },
+)
+
+const emit = defineEmits<{
+  select: [item: Item]
+  close: []
+}>()
+
+function handleSelect(item: Item) {
+  emit('select', item)
+}
+</script>
+```
+
+**注意：** `defineProps`、`defineEmits` 是编译宏，不需要 import；类型写在泛型里，运行时不会做校验，接口数据仍然要用运行时校验兜底。

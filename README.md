@@ -1,6 +1,6 @@
 # share-files · 前端学习与面试笔记
 
-整理前端基础、框架原理、项目场景、手写题和 AI 辅助开发经验。以问题为入口，尽量用通俗的文字讲清重点，配合代码示例，方便日常学习和面试前复习。
+整理前端基础、框架原理、工程化、项目场景、手写题和 AI 辅助开发经验。以问题为入口，先讲清概念，再用通俗的文字讲重点，配合代码示例，方便日常学习和面试前复习。
 
 [在线阅读](https://liyangting.github.io/share-files/) · [Demo 示例](https://liyangting.github.io/vue-examples/) · [GitHub 仓库](https://github.com/liyangting/share-files)
 
@@ -11,13 +11,19 @@
 | 页面与样式 | [CSS](./css.md) | 选择器优先级、Flex / Grid、响应式、图片适配、文字高亮与样式隔离 |
 | 类型基础 | [TypeScript](./ts.md) | 类型扩展、泛型、联合与交叉类型、类型收窄、工具类型与运行时校验 |
 | 网络与浏览器 | [网络资源](./网络资源.md) | WebSocket、SSE、跨域、预检请求、Cookie、存储、CDN 与缓存 |
-| Vue | [Vue 笔记](./vue.md) | Vue 2 / 3、响应式、Composition API、nextTick 与虚拟 DOM |
+| Vue | [Vue 笔记](./vue.md) | Vue 2 / 3、响应式、Composition API、组件通信、性能优化与 Vue3 + TS |
+| 构建工具 | [Vite 工程化](./Vite.md) | 开发与生产差异、常用配置、环境变量、代理、构建优化与微前端 base |
 | React | [React 笔记](./react.md) | Hooks、渲染流程、路由、useMemo 与 useCallback |
 | 项目实践 | [场景题](./场景题.md) | 路由权限、团队协作、组件封装、大文件上传、微前端与性能优化 |
+| 工程化 | [Monorepo](./Monorepo.md) | pnpm workspace、依赖管理、增量构建、版本发布与常见问题 |
+| 微前端 | [微前端与 wujie](./微前端.md) | 方案对比、wujie 原理、子应用接入、通信、路由与样式隔离 |
+| 服务端 | [Node 与 Egg](./Node与Egg.md) | Node 基础、BFF、Egg 目录与分工、中间件、多进程、日志与定时任务 |
+| 团队协作 | [方案设计与代码评审](./方案设计与代码评审.md) | 方案文档、技术选型、Code Review、灰度发布与故障回滚 |
 | 综合面试 | [腾讯面试](./腾讯面试.md) | 自我介绍、框架原理、工程实践、小程序与 AI 相关问答 |
 | 手写练习 | [面试笔试题](./面试-笔试题.md) | 事件循环、防抖、树遍历、Promise.all、深拷贝与数组处理 |
 | 小程序 | [小程序题目](./小程序.md) | 动画、虚拟列表、订阅消息、登录等题目提纲 |
 | AI 开发 | [AI 辅助开发](./ai.md) | AI 工具使用、Agent、MCP / A2A / AG-UI、RAG 与聊天内容渲染 |
+| AI Agent | [AI Agent 前端](./AI-Agent前端.md) | Function Calling、工具调用展示、会话状态、流式渲染、性能与安全 |
 | 工具记录 | [Codex 购买流程](./codex购买流程.md) | 个人账号配置与订阅操作记录，包含步骤截图 |
 
 部分 Vue、React 和小程序内容仍在补充。小程序相关的分点回答，也可以先阅读「腾讯面试」文档。工具订阅记录属于个人操作经验，可能随平台规则变化，不作为官方说明。

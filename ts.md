@@ -132,3 +132,166 @@ const name = getValue({ id: 1, name: '小明' }, 'name');
 2. **`readonly id: number` 表示不允许通过该类型重新赋值**：不等于可选，也不等于运行时不可变。
 3. **只读通常是浅层的**：只读属性指向一个普通对象时，对象内部字段不一定只读。
 4. **默认值和判断要明确**：可以用 `??` 处理 null、undefined；如果使用 `||`，空字符串、0、false 也可能被替换。
+
+## 11. tsconfig 常用配置有哪些？
+
+1. **`target` 和 `lib`**：决定编译到哪个 JS 版本、能使用哪些内置类型，例如 `DOM`、`ES2022`。
+2. **`module` 和 `moduleResolution`**：决定模块格式和查找规则。Vite 项目常用 `ESNext` + `bundler`。
+3. **`strict`**：打开一组严格检查，建议新项目直接开启。
+4. **`strictNullChecks`**：让 `null`、`undefined` 必须显式处理，能提前发现很多空值问题。
+5. **`baseUrl` 和 `paths`**：配置路径别名，要和 Vite 的 `resolve.alias` 保持一致。
+6. **`esModuleInterop`**：让 CommonJS 模块能以默认导入的方式使用。
+7. **`skipLibCheck`**：跳过第三方声明文件的检查，能加快编译，但不会跳过自己代码的检查。
+8. **`isolatedModules`**：保证每个文件可以单独编译，Vite 这类逐文件转换的工具需要它。
+9. **`types`**：指定要加载的全局类型包，例如 `vite/client`、`node`。
+10. **`noUnusedLocals`、`noUnusedParameters`**：检查未使用的变量和参数，减少死代码。
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "jsx": "preserve",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    },
+    "types": ["vite/client"],
+    "isolatedModules": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue"]
+}
+```
+
+**注意：** tsconfig 只影响类型检查和编译提示，不会改变运行时代码；路径别名需要在构建工具里同步配置。
+
+## 12. 泛型在项目里一般怎么用？
+
+1. **描述“返回值类型由入参决定”**：例如请求函数、工具函数，让调用方拿到准确类型。
+2. **统一接口响应结构**：`ApiResponse<T>`，不同接口只更换 `T`。
+3. **分页数据**：`PageResult<T>`，列表项类型由调用方传入。
+4. **约束取值范围**：用 `extends` 限制泛型只能是某些类型或某些键。
+5. **组合式函数**：`useRequest<T>` 让返回值跟随请求数据类型。
+
+```ts
+interface ApiResponse<T> {
+  code: number
+  message: string
+  data: T
+}
+
+interface PageResult<T> {
+  list: T[]
+  total: number
+  page: number
+  pageSize: number
+}
+
+async function request<T>(url: string): Promise<ApiResponse<T>> {
+  const res = await fetch(url)
+  return res.json()
+}
+
+interface User {
+  id: string
+  name: string
+}
+
+const result = await request<User[]>('/api/users')
+// result.data 的类型是 User[]
+```
+
+**注意：** 泛型不是越多越好。只有“类型确实需要由调用方决定”时才用，过度泛型会让类型难读、报错难懂。
+
+## 13. 接口返回的数据类型怎么定义？
+
+1. **先按接口契约定义**：字段名、类型、是否可选、是否可能为 null，都要和后端对齐。
+2. **区分接口 DTO 和业务模型**：接口字段可能冗余或命名不同，可以在前端转换成更适合页面的模型。
+3. **可选和空值分开**：字段可能不存在用 `?`，字段存在但值可能为空用 `| null`。
+4. **联合类型描述枚举**：例如 `status: 'pending' | 'success' | 'failed'`，比 `string` 更安全。
+5. **运行时校验兜底**：类型只在编译期生效，接口数据要用 zod 等工具或手写判断校验。
+6. **类型生成**：后端有 OpenAPI 时，可以用工具生成类型，减少手写偏差。
+7. **避免 `any`**：不确定时先用 `unknown`，再逐步收窄。
+
+```ts
+type OrderStatus = 'pending' | 'paid' | 'shipped' | 'closed'
+
+interface OrderDTO {
+  id: string
+  status: OrderStatus
+  amount: number
+  remark?: string
+  paidAt: string | null
+}
+```
+
+## 14. Vue3 里 props/emits 怎么加类型？
+
+1. **`defineProps` 用泛型**：直接写对象类型，编辑器能提示字段。
+2. **默认值用 `withDefaults`**：可选 props 的默认值要写在第二个参数里。
+3. **`defineEmits` 用调用签名**：`{ change: [value: string] }` 表示事件名和参数类型。
+4. **复杂类型抽出去**：props 类型可以单独定义成 interface，方便复用。
+5. **运行时校验仍然需要**：类型只在编译期生效，外部数据仍要校验。
+
+```vue
+<script setup lang="ts">
+interface User {
+  id: string
+  name: string
+}
+
+const props = withDefaults(
+  defineProps<{
+    title: string
+    users?: User[]
+    disabled?: boolean
+  }>(),
+  {
+    users: () => [],
+    disabled: false,
+  },
+)
+
+const emit = defineEmits<{
+  select: [user: User]
+  close: []
+}>()
+
+function onClick(user: User) {
+  if (props.disabled) return
+  emit('select', user)
+}
+</script>
+```
+
+**注意：** `defineProps`、`defineEmits` 是编译宏，不需要 import；不要用解构破坏 props 的响应式，需要解构时用 `toRefs` 或 `propsToRefs` 一类方案。
+
+## 15. 类型断言有什么风险？
+
+1. **绕过类型检查**：`as User` 不会验证运行时数据，字段缺失或类型不对时，错误会推迟到运行时才暴露。
+2. **双重断言更危险**：`as unknown as User` 几乎可以骗过编译器，但不会改变实际数据。
+3. **非空断言 `!` 不会补值**：变量真的为 `null` 时，运行时仍然会报错。
+4. **断言会掩盖重构问题**：接口字段改名后，断言处不会报错，容易留下隐患。
+5. **优先用类型守卫**：用 `typeof`、`in`、自定义 `is` 函数把 `unknown` 收窄成具体类型。
+6. **用 `satisfies` 做校验**：既保留字面量类型，又检查对象是否符合某个类型。
+7. **外部数据先校验再断言**：接口、本地存储、URL 参数都属于不可信输入，先运行时校验，再进入类型系统。
+
+```ts
+// 不推荐：直接断言
+const data = JSON.parse(text) as User
+
+// 推荐：先校验再使用
+function isUser(value: unknown): value is User {
+  if (typeof value !== 'object' || value === null) return false
+  const user = value as Record<string, unknown>
+  return typeof user.id === 'string' && typeof user.name === 'string'
+}
+
+const parsed: unknown = JSON.parse(text)
+if (isUser(parsed)) {
+  console.log(parsed.name)
+}
+```
